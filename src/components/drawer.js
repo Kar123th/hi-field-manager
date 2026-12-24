@@ -1,4 +1,5 @@
 import { APP_META, MENU_MODULES } from '../config/modules.js';
+import { DAILY_REGISTERS } from '../config/registers.js';
 import { icon } from './icons.js';
 import { escapeHtml } from '../utils/dom.js';
 
@@ -30,6 +31,26 @@ function renderGroup(items, state) {
       `;
     })
     .join('');
+}
+
+function renderRegisterLinks(state) {
+  return DAILY_REGISTERS.map((reg) => {
+    const isActive = state.currentPath === reg.path;
+    const count = state.summary.registerCounts?.[reg.id] ?? 0;
+    return `
+      <button
+        type="button"
+        id="nav-reg-${reg.id}"
+        class="drawer-item ${isActive ? 'is-active' : ''}"
+        data-route="${reg.path}"
+        aria-current="${isActive ? 'page' : 'false'}"
+      >
+        <span class="drawer-item-icon">${icon(reg.icon, 19)}</span>
+        <span class="drawer-item-label">${escapeHtml(reg.title)}</span>
+        <span class="drawer-item-count tabular-nums">${count}</span>
+      </button>
+    `;
+  }).join('');
 }
 
 export function renderDrawer(state) {
@@ -84,6 +105,9 @@ export function renderDrawer(state) {
       <nav class="drawer-nav">
         <div class="drawer-section-label">Overview</div>
         ${renderGroup(mainItems, state)}
+
+        <div class="drawer-section-label">Daily Registers (7)</div>
+        ${renderRegisterLinks(state)}
 
         <div class="drawer-section-label">Fieldwork Modules</div>
         ${renderGroup(fieldworkItems, state)}

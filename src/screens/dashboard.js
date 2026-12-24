@@ -1,4 +1,5 @@
 import { APP_META, FIELDWORK_MODULES, getModuleById } from '../config/modules.js';
+import { DAILY_REGISTERS } from '../config/registers.js';
 import { icon } from '../components/icons.js';
 import { formatFullDate, formatShortDateTime } from '../utils/dates.js';
 import { escapeHtml } from '../utils/dom.js';
@@ -35,14 +36,25 @@ export function renderDashboard(state) {
   const historyHtml = summary.recentActivities.length > 0
     ? `<div class="data-list">
         ${summary.recentActivities.map((item) => {
-          const mod = getModuleById(item.moduleId);
           const statusTone = item.status === 'completed' ? 'badge-green' : 'badge-amber';
-          const statusText = item.status === 'completed' ? 'Completed' : 'Pending';
+          const statusText = item.status === 'completed' ? 'Logged' : 'Pending';
+          if (item.isRegister) {
+            return `
+              <button type="button" class="data-row row-btn" data-route="${escapeHtml(item.route)}">
+                <div class="data-row-main">
+                  <div class="data-row-title">${escapeHtml(item.title)}</div>
+                  <div class="data-row-sub">${escapeHtml(item.subtitle)} • ${escapeHtml(formatShortDateTime(item.updatedAt))}</div>
+                </div>
+                <span class="badge badge-green">Saved</span>
+              </button>
+            `;
+          }
+          const mod = getModuleById(item.moduleId);
           return `
             <div class="data-row">
               <div class="data-row-main">
                 <div class="data-row-title">${escapeHtml(item.title || mod?.title || 'Activity')}</div>
-                <div class="data-row-sub">${escapeHtml(mod?.title || 'Fieldwork')} • ${escapeHtml(formatShortDateTime(item.updatedAt || item.createdAt))}</div>
+                <div class="data-row-sub">${escapeHtml(mod?.title || 'Fieldwork')} • ${escapeHtml(formatShortDateTime(item.updatedAt))}</div>
               </div>
               <span class="badge ${statusTone}">${statusText}</span>
             </div>
@@ -53,7 +65,7 @@ export function renderDashboard(state) {
         <div class="empty-state-icon">${icon('history', 22)}</div>
         <div class="empty-state-title">No activity history yet</div>
         <p class="empty-state-text">
-          This app starts with clean local storage. Your recorded fieldwork entries will show here automatically.
+          Tap any Daily Register above to log today's fieldwork. Every saved record appears here automatically.
         </p>
       </div>`;
 
@@ -88,8 +100,8 @@ export function renderDashboard(state) {
               <span class="kpi-icon-box">${icon('calendar', 20)}</span>
             </div>
             <div class="kpi-value tabular-nums">${summary.dueToday}</div>
-            <div class="kpi-label">Due Today</div>
-            <div class="kpi-sub">Total scheduled</div>
+            <div class="kpi-label">Logged Today</div>
+            <div class="kpi-sub">Today's entries & due</div>
           </article>
 
           <article class="kpi-card tone-green">
@@ -98,7 +110,7 @@ export function renderDashboard(state) {
             </div>
             <div class="kpi-value tabular-nums">${summary.completed}</div>
             <div class="kpi-label">Completed</div>
-            <div class="kpi-sub">Finished entries</div>
+            <div class="kpi-sub">Total saved entries</div>
           </article>
 
           <article class="kpi-card tone-amber">
@@ -118,6 +130,40 @@ export function renderDashboard(state) {
             <div class="kpi-label">Overdue</div>
             <div class="kpi-sub">Past due date</div>
           </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="daily-registers-heading">
+        <div class="section-head" style="margin-bottom: 12px;">
+          <div>
+            <h2 id="daily-registers-heading" class="section-title">Daily Registers</h2>
+            <p class="section-subtitle">Tap any register to add today's details, edit records, or export Excel CSV</p>
+          </div>
+          <span class="badge badge-blue tabular-nums">${summary.totalRegisterEntries ?? 0} total</span>
+        </div>
+        <div class="register-grid">
+          ${DAILY_REGISTERS.map((reg) => {
+            const total = summary.registerCounts?.[reg.id] ?? 0;
+            const today = summary.registerTodayCounts?.[reg.id] ?? 0;
+            return `
+              <button
+                type="button"
+                id="dash-reg-${reg.id}"
+                class="register-card-btn"
+                data-route="${reg.path}"
+              >
+                <span class="register-card-icon">${icon(reg.icon, 21)}</span>
+                <div class="register-card-body">
+                  <div class="register-card-title">${escapeHtml(reg.title)}</div>
+                  <div class="register-card-meta">${reg.fields.length + 1} columns • Offline + CSV</div>
+                </div>
+                <div class="register-card-counts">
+                  <span class="badge ${today > 0 ? 'badge-green' : 'badge-blue'} tabular-nums">Today: ${today}</span>
+                  <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;" class="tabular-nums">Total: ${total}</span>
+                </div>
+              </button>
+            `;
+          }).join('')}
         </div>
       </section>
 
@@ -163,7 +209,7 @@ export function renderDashboard(state) {
         <div class="section-head" style="margin-bottom: 12px;">
           <div>
             <h2 id="fieldwork-modules-heading" class="section-title">Fieldwork Modules</h2>
-            <p class="section-subtitle">Tap any module to view its structure and local record count</p>
+            <p class="section-subtitle">Overview modules linked with your local records</p>
           </div>
         </div>
         <div class="module-grid">
@@ -192,7 +238,7 @@ export function renderDashboard(state) {
         <div>
           <strong>Local-first ready:</strong>
           ${dbReady
-            ? 'IndexedDB storage is active on this device. No internet connection is required to open or navigate this app.'
+            ? 'IndexedDB storage is active on this device. All register entries save offline without needing internet.'
             : 'Initializing local device storage…'}
         </div>
       </div>

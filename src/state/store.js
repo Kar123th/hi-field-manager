@@ -12,6 +12,7 @@ const state = {
   summary: {
     todayKey: '',
     totalRecords: 0,
+    totalRegisterEntries: 0,
     totalReminders: 0,
     dueToday: 0,
     completed: 0,
@@ -19,7 +20,9 @@ const state = {
     overdue: 0,
     upcomingReminders: [],
     recentActivities: [],
-    moduleCounts: {}
+    moduleCounts: {},
+    registerCounts: {},
+    registerTodayCounts: {}
   },
   installPrompt: null,
   appInstalled: false

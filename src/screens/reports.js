@@ -1,4 +1,5 @@
 import { FIELDWORK_MODULES } from '../config/modules.js';
+import { DAILY_REGISTERS } from '../config/registers.js';
 import { icon } from '../components/icons.js';
 import { escapeHtml } from '../utils/dom.js';
 
@@ -16,7 +17,7 @@ export function renderReports(state) {
           </div>
         </div>
         <p class="module-hero-desc">
-          Live record totals read directly from your device's IndexedDB storage. Export a JSON backup file anytime — no internet required.
+          Live record totals read directly from your device's IndexedDB storage. Export Excel-ready CSV files per register or download a full JSON backup anytime.
         </p>
         <div class="summary-strip">
           <div class="summary-box">
@@ -24,8 +25,8 @@ export function renderReports(state) {
             <div class="summary-box-value tabular-nums">${summary.totalRecords}</div>
           </div>
           <div class="summary-box">
-            <div class="summary-box-label">Completed</div>
-            <div class="summary-box-value tabular-nums" style="color: var(--status-success);">${summary.completed}</div>
+            <div class="summary-box-label">Logged Today</div>
+            <div class="summary-box-value tabular-nums" style="color: var(--blue-700);">${summary.dueToday}</div>
           </div>
           <div class="summary-box">
             <div class="summary-box-label">Pending / Overdue</div>
@@ -34,11 +35,50 @@ export function renderReports(state) {
         </div>
       </section>
 
+      <section class="card" aria-labelledby="register-reports-heading">
+        <div class="card-header">
+          <h2 id="register-reports-heading" class="card-title">
+            ${icon('spreadsheet', 18)}
+            Daily Registers Export (CSV)
+          </h2>
+          <span class="badge badge-blue tabular-nums">${summary.totalRegisterEntries ?? 0}</span>
+        </div>
+        <div class="data-list">
+          ${DAILY_REGISTERS.map((reg) => {
+            const total = summary.registerCounts?.[reg.id] ?? 0;
+            const today = summary.registerTodayCounts?.[reg.id] ?? 0;
+            return `
+              <div class="data-row">
+                <span class="drawer-item-icon" style="color: var(--blue-700);">${icon(reg.icon, 20)}</span>
+                <button
+                  type="button"
+                  class="data-row-main"
+                  style="text-align: left;"
+                  data-route="${reg.path}"
+                >
+                  <div class="data-row-title">${escapeHtml(reg.title)}</div>
+                  <div class="data-row-sub">Today: ${today} • Total: ${total} (tap to open)</div>
+                </button>
+                <button
+                  type="button"
+                  class="card-action-link"
+                  style="border: 1px solid var(--border-strong); padding: 0 10px;"
+                  data-action="export-register-csv"
+                  data-register-id="${escapeHtml(reg.id)}"
+                >
+                  ${icon('download', 15)} CSV
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
       <section class="card" aria-labelledby="module-breakdown-heading">
         <div class="card-header">
           <h2 id="module-breakdown-heading" class="card-title">
             ${icon('grid', 18)}
-            Category Breakdown
+            Fieldwork Module Totals
           </h2>
           <span class="badge badge-blue">Live DB</span>
         </div>
@@ -67,10 +107,10 @@ export function renderReports(state) {
       <section class="card card-padded" style="display: flex; flex-direction: column; gap: 12px;">
         <h2 class="card-title">
           ${icon('download', 18)}
-          Export Local Data Backup
+          Export Full Data Backup
         </h2>
         <p style="font-size: var(--text-sm); color: var(--text-secondary);">
-          Download a real JSON snapshot of all local IndexedDB stores (profile, activities, reminders, and custom types) onto your phone.
+          Download a complete JSON snapshot of your profile and all 7 daily registers onto your phone.
         </p>
         <div class="btn-row">
           <button
@@ -84,13 +124,6 @@ export function renderReports(state) {
           </button>
         </div>
       </section>
-
-      <div class="info-banner">
-        <span class="info-banner-icon">${icon('info', 20)}</span>
-        <div>
-          <strong>Future reports:</strong> Daily, weekly, and monthly PDF/Excel report formats for Tamil Nadu Health Inspector submissions can be added once activity entry forms are finalized.
-        </div>
-      </div>
     </div>
   `;
 }

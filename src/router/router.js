@@ -1,21 +1,23 @@
 import { getModuleByPath } from '../config/modules.js';
+import { getRegisterByPath } from '../config/registers.js';
 import { setState } from '../state/store.js';
 
-/**
- * Hash-based router for seamless compatibility across:
- * - Local Vite dev server
- * - Subpath hosting (e.g., GitHub Pages)
- * - Capacitor Android WebView
- */
+export function resolveRoute(path) {
+  const reg = getRegisterByPath(path);
+  if (reg) return { type: 'register', path: reg.path, target: reg };
+  const mod = getModuleByPath(path);
+  return { type: 'module', path: mod.path, target: mod };
+}
+
 export function parseCurrentHash() {
   const raw = window.location.hash || '#/';
   const cleaned = raw.startsWith('#') ? raw.slice(1) : raw;
   const normalized = cleaned.startsWith('/') ? cleaned : `/${cleaned}`;
-  return getModuleByPath(normalized).path;
+  return resolveRoute(normalized).path;
 }
 
 export function navigate(path) {
-  const target = getModuleByPath(path).path;
+  const target = resolveRoute(path).path;
   const nextHash = `#${target}`;
   if (window.location.hash !== nextHash) {
     window.location.hash = nextHash;

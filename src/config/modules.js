@@ -6,8 +6,8 @@
 export const APP_META = {
   name: 'HI Field Manager',
   subtitle: 'Tamil Nadu Public Health • Personal Fieldwork',
-  version: '0.1.0',
-  stage: 'Stage 1 — Foundation & UI'
+  version: '0.2.0',
+  stage: '7 Daily Registers Active'
 };
 
 export const MENU_MODULES = [

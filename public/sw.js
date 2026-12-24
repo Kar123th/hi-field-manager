@@ -1,5 +1,5 @@
 /* HI Field Manager - Offline-First Service Worker */
-const CACHE_NAME = 'hi-field-manager-v1';
+const CACHE_NAME = 'hi-field-manager-v2';
 
 const CORE_ASSETS = [
   './',

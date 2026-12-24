@@ -1,9 +1,10 @@
-import { APP_META, getModuleByPath } from '../config/modules.js';
+import { APP_META } from '../config/modules.js';
+import { resolveRoute } from '../router/router.js';
 import { icon } from './icons.js';
 import { escapeHtml } from '../utils/dom.js';
 
 export function renderHeader(state) {
-  const active = getModuleByPath(state.currentPath);
+  const resolved = resolveRoute(state.currentPath);
   const statusLabel = state.online ? 'Online' : 'Offline';
   const statusClass = state.online ? '' : 'is-offline';
 
@@ -23,7 +24,7 @@ export function renderHeader(state) {
         </button>
         <div class="header-titles">
           <span class="header-app-name">${escapeHtml(APP_META.name)}</span>
-          <span class="header-screen-title">${escapeHtml(active.title)}</span>
+          <span class="header-screen-title">${escapeHtml(resolved.target.title)}</span>
         </div>
       </div>
       <div class="header-right">
